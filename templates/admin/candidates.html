@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Candidates - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-users"></i> Manage Candidates</h2>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">All Candidates</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Roll Number</th>
+                                <th>Position</th>
+                                <th>Manifesto</th>
+                                <th>Status</th>
+                                <th>Votes</th>
+                                <th>Registered</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in candidates %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <strong>{{ candidate.full_name }}</strong>
+                                </td>
+                                <td>{{ candidate.roll_number }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ candidate.position_name }}</span>
+                                </td>
+                                <td>
+                                    <small>{{ candidate.manifesto[:40] }}{% if candidate.manifesto|length > 40 %}...{% endif %}</small>
+                                </td>
+                                <td>
+                                    {% if candidate.is_approved %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Approved
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock"></i> Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ candidate.vote_count }}</span>
+                                </td>
+                                <td>
+                                    <small>{{ candidate.created_at[:10] }}</small>
+                                </td>
+                                <td>
+                                    {% if not candidate.is_approved %}
+                                        <a href="{{ url_for('approve_candidate', candidate_id=candidate.id) }}"
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i> Approve
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">✓ Approved</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ candidates|selectattr('is_approved', 'equalto', 1)|list|length }}</h3>
+                <p class="mb-0">Approved Candidates</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ candidates|selectattr('is_approved', 'equalto', 0)|list|length }}</h3>
+                <p class="mb-0">Pending Approval</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ candidates|length }}</h3>
+                <p class="mb-0">Total Candidates</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

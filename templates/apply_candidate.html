@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Apply as Candidate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center">
+                <h3><i class="fas fa-user-plus"></i> Apply as Candidate</h3>
+                <p class="mb-0">Submit your candidacy for class elections</p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Note:</strong> Once you apply, your application will be automatically approved. Make sure to write a compelling manifesto!
+                </div>
+
+                <form method="POST" action="{{ url_for('apply_candidate') }}">
+                    <div class="mb-4">
+                        <label for="position_id" class="form-label">
+                            <strong>Select Position</strong>
+                        </label>
+                        <select class="form-select form-select-lg" id="position_id" name="position_id" required>
+                            <option value="">-- Choose a Position --</option>
+                            {% for position in positions %}
+                                <option value="{{ position.id }}">
+                                    {{ position.position_name }} - {{ position.description }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="manifesto" class="form-label">
+                            <strong>Your Manifesto / Campaign Statement</strong>
+                        </label>
+                        <textarea class="form-control" id="manifesto" name="manifesto"
+                                  rows="6" required
+                                  placeholder="Write why you should be elected for this position. Include your goals, experience, and what you plan to do if elected..."></textarea>
+                        <small class="text-muted">
+                            <i class="fas fa-lightbulb"></i>
+                            Tip: A good manifesto includes your vision, past experience, and specific goals you want to achieve.
+                        </small>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Important:</strong> You can only apply once per position. Choose wisely!
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Existing Positions Info -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-trophy"></i> Available Positions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for position in positions %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-primary h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">
+                                        <i class="fas fa-certificate"></i> {{ position.position_name }}
+                                    </h5>
+                                    <p class="card-text text-muted">{{ position.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

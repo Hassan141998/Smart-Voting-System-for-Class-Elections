@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Smart Voting System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Voters</h6>
+                        <h2 class="mb-0">{{ stats.total_voters }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Votes Cast</h6>
+                        <h2 class="mb-0">{{ stats.total_votes }}</h2>
+                    </div>
+                    <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Candidates</h6>
+                        <h2 class="mb-0">{{ stats.total_candidates }}</h2>
+                    </div>
+                    <i class="fas fa-user-tie fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Voted</h6>
+                        <h2 class="mb-0">{{ stats.voted_count }}</h2>
+                    </div>
+                    <i class="fas fa-chart-line fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('manage_candidates') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-users"></i> Manage Candidates
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('manage_positions') }}" class="btn btn-info w-100">
+                            <i class="fas fa-trophy"></i> Manage Positions
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('results') }}" class="btn btn-success w-100">
+                            <i class="fas fa-chart-bar"></i> View Results
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <button onclick="if(confirm('Are you sure you want to reset the election? This will delete all votes!')) window.location.href='{{ url_for('reset_election') }}'"
+                                class="btn btn-danger w-100">
+                            <i class="fas fa-redo"></i> Reset Election
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Candidates -->
+{% if pending_candidates %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Pending Candidate Approvals
+                    <span class="badge bg-danger">{{ pending_candidates|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Candidate Name</th>
+                                <th>Position</th>
+                                <th>Roll Number</th>
+                                <th>Manifesto</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in pending_candidates %}
+                            <tr>
+                                <td>{{ candidate.full_name }}</td>
+                                <td><span class="badge bg-primary">{{ candidate.position_name }}</span></td>
+                                <td>{{ candidate.roll_number }}</td>
+                                <td>{{ candidate.manifesto[:50] }}...</td>
+                                <td>
+                                    <a href="{{ url_for('approve_candidate', candidate_id=candidate.id) }}"
+                                       class="btn btn-sm btn-success">
+                                        <i class="fas fa-check"></i> Approve
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Voting Progress -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Voting Progress</h5>
+            </div>
+            <div class="card-body">
+                {% set turnout = (stats.voted_count / stats.total_voters * 100) if stats.total_voters > 0 else 0 %}
+                <div class="mb-2">
+                    <strong>Voter Turnout: {{ "%.1f"|format(turnout) }}%</strong>
+                </div>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+                         role="progressbar"
+                         style="width: {{ turnout }}%">
+                        {{ stats.voted_count }} / {{ stats.total_voters }} voted
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
